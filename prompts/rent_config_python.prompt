@@ -1,0 +1,33 @@
+Create a Python module `rent_config.py` that provides data source configuration
+for rent/lease negotiation research.
+
+## Requirements
+
+Import UserInput and DataSource from src.core.models.
+
+### get_data_sources(user_input: UserInput) -> list[DataSource]
+
+Extract neighborhood and bedrooms from user_input (default to "" and 1 if None).
+
+Return a list of two DataSource objects:
+
+1. Zillow Rentals source:
+   - name: "Zillow Rentals"
+   - url_template: f"https://www.zillow.com/homes/for_rent/{neighborhood_slug}/"
+     where neighborhood_slug = neighborhood.replace(" ", "-")
+   - extraction_task: f"Extract rental listings for {bedrooms}-bedroom apartments in {neighborhood}. Return average rent, median rent, number of listings, and price range."
+   - schema: object with properties average_rent (number), median_rent (number), num_listings (integer), price_range (object with low and high numbers)
+
+2. Rent Control Laws source:
+   - name: "Rent Control Laws"
+   - url_template: f"https://www.google.com/search?q={neighborhood_query}+rent+control+laws+maximum+increase"
+     where neighborhood_query = neighborhood.replace(" ", "+")
+   - extraction_task: f"Find rent control or rent stabilization laws for {neighborhood}. Return whether rent control applies, maximum annual increase percentage, and relevant statute."
+   - schema: None
+
+### FORM_FIELDS
+
+- neighborhood: text, required, placeholder "Mission District, San Francisco"
+- bedrooms: number, required, placeholder "2"
+- current_rent: number, required, placeholder "2800"
+- proposed_rent: number, required, placeholder "3200"

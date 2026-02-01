@@ -1,0 +1,32 @@
+Create a Python module `engine.py` containing a NegotiationEngine class that orchestrates
+the full negotiation analysis pipeline.
+
+## Requirements
+
+### Imports
+- UserInput, NegotiationResult from src.core.models
+- ResearchAgent from src.core.research
+- StrategyAgent from src.core.strategy
+- ActionAgent from src.core.action
+
+### class NegotiationEngine
+
+#### __init__(self)
+- self.research = ResearchAgent()
+- self.strategy = StrategyAgent()
+- self.action = ActionAgent()
+
+#### analyze(self, user_input: UserInput) -> NegotiationResult
+
+Single entry point for ALL negotiation types. Executes 3 steps:
+
+1. market_data = self.research.gather(user_input)
+2. strategy = self.strategy.generate(market_data, user_input)
+3. result = self.action.prepare(strategy, user_input)
+4. result.market_data = market_data  # attach real market data
+5. return result
+
+## Constraints
+- This is the ONLY entry point — UI calls engine.analyze() and gets back everything
+- No module-specific logic here — all routing happens inside research/strategy/action
+- Must be simple and thin — orchestration only

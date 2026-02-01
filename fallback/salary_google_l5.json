@@ -1,0 +1,23 @@
+{
+  "points": [
+    {
+      "source": "Levels.fyi",
+      "value": {
+        "median_base": 210000,
+        "median_tc": 340000,
+        "p25_base": 190000,
+        "p75_base": 235000,
+        "sample_size": 1247
+      }
+    },
+    {
+      "source": "Glassdoor",
+      "value": {
+        "low": 185000,
+        "median": 205000,
+        "high": 240000
+      }
+    }
+  ],
+  "summary": "Based on 1,247 data points from Levels.fyi and Glassdoor salary ranges"
+}

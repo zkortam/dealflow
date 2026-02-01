@@ -1,0 +1,26 @@
+{
+  "points": [
+    {
+      "source": "Zillow Rentals",
+      "value": {
+        "median_rent": 2650,
+        "average_rent": 2720,
+        "num_listings": 34,
+        "price_range": {
+          "low": 2200,
+          "high": 3400
+        }
+      }
+    },
+    {
+      "source": "Rent Control Laws",
+      "value": {
+        "rent_controlled": true,
+        "max_annual_increase_pct": 3.6,
+        "statute": "SF Administrative Code Chapter 37",
+        "applies_to": "Buildings built before June 13, 1979"
+      }
+    }
+  ],
+  "summary": "Based on 34 active Zillow listings and SF Rent Board data"
+}

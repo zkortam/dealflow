@@ -1,0 +1,54 @@
+Create a Python module `action.py` containing an ActionAgent class that generates
+negotiation emails, phone scripts, and pushback responses, and can send emails via Toolhouse.
+
+## Requirements
+
+### Imports
+- os, json from stdlib
+- Anthropic from anthropic
+- Toolhouse from toolhouse
+- UserInput, Strategy, NegotiationResult, MarketData from src.core.models
+- extract_json from src.core.helpers
+
+### class ActionAgent
+
+#### __init__(self)
+- self.client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+- self.th = Toolhouse(api_key=os.getenv("TOOLHOUSE_API_KEY"), provider="anthropic")
+- self.model = "claude-3-5-sonnet-latest"
+
+#### prepare(self, strategy: Strategy, user_input: UserInput) -> NegotiationResult
+
+1. Build a prompt asking Claude to generate:
+   - A professional counter-offer EMAIL (ready to send)
+   - A PHONE SCRIPT for verbal negotiation
+   - Three PUSHBACK RESPONSES for common objections
+   Include the strategy JSON and user context JSON.
+   Ask for response in JSON with keys: email_draft, phone_script, pushback_responses
+
+2. Call client.messages.create (no tools needed here — pure text generation)
+
+3. Parse response with extract_json
+
+4. Build voice_prompt: if user_input.module_type is "salary" or "rent", call self._build_voice_prompt
+
+5. Return NegotiationResult with:
+   - market_data=MarketData(points=[], summary="") — engine fills this later
+   - strategy=strategy
+   - email_draft, phone_script, pushback_responses from parsed response
+   - voice_prompt
+
+#### _build_voice_prompt(self, user_input: UserInput, strategy: Strategy) -> str
+- For salary: return a prompt describing a tech recruiter at {company} who offered {current_offer} for {role}, with candidate countering at {counter_offer}. Push back professionally, concede partially after 2-3 exchanges.
+- For rent: return a prompt describing a landlord in {neighborhood} who proposed {proposed_rent}, tenant countering at {counter_offer}. Be firm but reasonable.
+
+#### send_email(self, to: str, subject: str, body: str) -> bool
+1. Create a message asking Claude to send an email to {to} with subject and body
+2. Call client.messages.create with tools=self.th.get_tools(), max_tokens=1024
+3. If response.stop_reason == "tool_use", run self.th.run_tools(response), return True
+4. Else return False
+
+## Constraints
+- prepare() does NOT use tools — pure text generation for speed
+- send_email() uses Toolhouse Resend tool
+- voice_prompt is None for SaaS module (no roleplay persona)

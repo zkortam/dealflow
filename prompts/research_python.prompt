@@ -1,0 +1,62 @@
+Create a Python module `research.py` containing a ResearchAgent class that gathers market data
+for negotiation scenarios using the Rtrvr.ai API with fallback to pre-cached JSON files.
+
+## Requirements
+
+### Imports
+- os, json, requests from stdlib
+- Path from pathlib
+- UserInput, MarketData, MarketDataPoint, DataSource from src.core.models
+- salary_config, saas_config, rent_config from src.modules
+
+### MODULE_REGISTRY
+A dict mapping module_type strings to config modules:
+- "salary" -> salary_config
+- "saas" -> saas_config
+- "rent" -> rent_config
+
+### RTRVR_BASE = "https://api.rtrvr.ai"
+
+### class ResearchAgent
+
+#### __init__(self)
+- Store os.getenv("RTRVR_API_KEY") as self.rtrvr_key
+
+#### _headers(self) -> dict
+Return {"Authorization": f"Bearer {self.rtrvr_key}", "Content-Type": "application/json"}
+
+#### gather(self, user_input: UserInput) -> MarketData
+1. Look up module from MODULE_REGISTRY using user_input.module_type
+2. Raise ValueError if not found
+3. Call module.get_data_sources(user_input) to get list of DataSource
+4. For each source, try self._fetch_source(source, user_input), appending results
+5. On exception per source: print warning, continue to next source
+6. If no points collected, try self._load_fallback(user_input)
+7. If fallback also empty, return MarketData with empty points and warning summary
+8. Otherwise return MarketData with points and a summary string
+
+#### _fetch_source(self, source: DataSource, user_input: UserInput) -> MarketDataPoint | None
+1. Get input_data from user_input.model_dump(exclude_none=True)
+2. Format url from source.url_template using .format(**input_data) — note: may be no-op if url is pre-formatted
+3. Format task from source.extraction_task using .format(**input_data)
+4. Build payload: {"input": task, "urls": [url], "response": {"verbosity": "final"}}
+5. If source.output_schema exists, add it to payload
+6. POST to f"{RTRVR_BASE}/execute" with headers, json=payload, timeout=45
+7. Call resp.raise_for_status()
+8. Parse response: data = resp.json(). The response format is {"result": {"json": {...}}, "usage": {...}}
+9. Extract: result_data = data.get("result", {}); value = result_data.get("json", result_data) if isinstance(result_data, dict) else data
+10. Return MarketDataPoint(source=source.name, value=value, raw_text=json.dumps(data))
+
+#### _load_fallback(self, user_input: UserInput) -> MarketData | None
+1. Compute fallback_dir = Path(__file__).parent.parent.parent / "fallback"
+2. If dir doesn't exist, return None
+3. Glob for *.json files where user_input.module_type appears in the filename stem
+4. Parse first match as JSON, return MarketData(**data)
+5. If no match, return None
+
+#### _summarize(self, points: list[MarketDataPoint]) -> str
+Return f"Gathered {len(points)} data points from: {comma-separated source names}"
+
+## Constraints
+- Never crash on a single source failure — always try remaining sources
+- Always fall back to cached data before returning empty

@@ -1,0 +1,39 @@
+Create a Python module `salary_config.py` that provides data source configuration
+for salary negotiation research.
+
+## Requirements
+
+Import UserInput and DataSource from src.core.models.
+
+### get_data_sources(user_input: UserInput) -> list[DataSource]
+
+Extract company, role, level, location from user_input (default to empty string if None).
+
+Return a list of two DataSource objects:
+
+1. Levels.fyi source:
+   - name: "Levels.fyi"
+   - url_template: f"https://www.levels.fyi/companies/{company_slug}/salaries.md"
+     where company_slug = company.lower().replace(" ", "-")
+   - extraction_task: f"Extract salary data for {role} {level} at {company} in {location}. Return median base salary, total compensation, stock, bonus, and sample size."
+   - schema: object with properties median_base (number), median_tc (number), p25_base (number), p75_base (number), sample_size (integer)
+
+2. Glassdoor source:
+   - name: "Glassdoor"
+   - url_template: f"https://www.glassdoor.com/Salaries/{role_slug}-salary-SRCH_KO0,{len(role)}.htm"
+     where role_slug = role.lower().replace(" ", "-")
+   - extraction_task: f"Extract salary range for {role} at {company} in {location}. Return low, median, and high salary estimates. If this URL fails, search for '{company} {role} salary glassdoor'."
+   - schema: object with properties low (number), median (number), high (number)
+
+### FORM_FIELDS
+
+A list of dicts for Streamlit form rendering:
+- company: text, required, placeholder "Google"
+- role: text, required, placeholder "Senior Software Engineer"
+- level: text, optional, placeholder "L5"
+- location: text, required, placeholder "Mountain View, CA"
+- current_offer: number, required, placeholder "185000"
+- total_comp: number, optional, placeholder "280000"
+- competing_offers: text, optional, placeholder "195000, 200000"
+
+Each dict has keys: key, label, type, required, placeholder.

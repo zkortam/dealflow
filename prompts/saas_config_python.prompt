@@ -1,0 +1,34 @@
+Create a Python module `saas_config.py` that provides data source configuration
+for SaaS contract negotiation research.
+
+## Requirements
+
+Import UserInput and DataSource from src.core.models.
+
+### get_data_sources(user_input: UserInput) -> list[DataSource]
+
+Extract tool_name and seats from user_input (default to "" and 0 if None).
+
+Return a list of two DataSource objects:
+
+1. Pricing Page source:
+   - name: f"{tool} Pricing Page"
+   - url_template: f"https://www.{tool_slug}.com/pricing"
+     where tool_slug = tool_name.lower().replace(" ", "")
+   - extraction_task: f"Extract all pricing tiers and per-seat costs for {tool}. Include enterprise pricing if available. Return tier names, prices, and features."
+   - schema: object with properties tiers (array of objects), per_seat_monthly (number), enterprise_contact (boolean)
+
+2. G2 Reviews source:
+   - name: "G2 Reviews"
+   - url_template: f"https://www.g2.com/products/{g2_slug}/reviews"
+     where g2_slug = tool_name.lower().replace(" ", "-")
+   - extraction_task: f"Extract pricing mentions and competitor comparisons for {tool} from reviews. Look for what companies actually pay vs list price."
+   - schema: None
+
+### FORM_FIELDS
+
+- tool_name: text, required, placeholder "Datadog"
+- seats: number, required, placeholder "50"
+- quoted_price: number, required, placeholder "45000"
+- contract_term: text, optional, placeholder "1 year"
+- current_provider: text, optional, placeholder "New Relic"

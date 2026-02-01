@@ -1,0 +1,39 @@
+Create a Python module `voice.py` containing a VoiceCoach class that manages
+ElevenLabs Conversational AI voice roleplay sessions for negotiation practice.
+
+## Requirements
+
+### Imports
+- os from stdlib
+- streamlit as st
+- ElevenLabs from elevenlabs.client
+- Conversation, ConversationInitiationData from elevenlabs.conversational_ai.conversation
+- DefaultAudioInterface from elevenlabs.conversational_ai.default_audio_interface
+
+### class VoiceCoach
+
+#### __init__(self)
+- self.client = ElevenLabs(api_key=os.getenv("ELEVENLABS_API_KEY"))
+- self.agent_id = os.getenv("ELEVENLABS_AGENT_ID")
+
+#### start_session(self, scenario_prompt: str, first_message: str) -> Conversation
+
+1. Build override dict: {"agent": {"system_prompt": scenario_prompt, "first_message": first_message}}
+2. Create config = ConversationInitiationData(conversation_config_override=override)
+3. Initialize st.session_state.transcript as empty list if not present
+4. Create Conversation with KEYWORD args:
+   - client=self.client
+   - agent_id=self.agent_id
+   - config=config
+   - requires_auth=True
+   - audio_interface=DefaultAudioInterface()
+   - callback_agent_response: append {"role": "agent", "text": text} to transcript
+   - callback_user_transcript: append {"role": "user", "text": text} to transcript
+5. Call conversation.start_session(user_id=None)
+6. Return conversation
+
+## Constraints
+- Use KEYWORD arguments for Conversation constructor (not positional)
+- Override structure uses "system_prompt" key (not "prompt")
+- Requires PyAudio: pip install "elevenlabs[pyaudio]"
+- Must enable overrides in ElevenLabs agent Security settings

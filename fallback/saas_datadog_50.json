@@ -1,0 +1,22 @@
+{
+  "points": [
+    {
+      "source": "Datadog Pricing Page",
+      "value": {
+        "pro_per_host": 23,
+        "enterprise_per_host": 31,
+        "annual_50_pro": 13800,
+        "annual_50_enterprise": 18600
+      }
+    },
+    {
+      "source": "G2 Reviews",
+      "value": {
+        "avg_reported_discount": "15-30%",
+        "common_complaints": "pricing opacity",
+        "top_alternative": "New Relic"
+      }
+    }
+  ],
+  "summary": "Based on public pricing page and G2 user-reported pricing data"
+}

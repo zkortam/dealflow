@@ -1,0 +1,15 @@
+version: "1.0"
+contexts:
+  modules:
+    defaults:
+      generate_output_path: "src/modules/"
+      test_output_path: "tests/"
+      example_output_path: "examples/"
+      default_language: "python"
+      target_coverage: 90.0
+  core:
+    defaults:
+      generate_output_path: "src/core/"
+      test_output_path: "tests/"
+      example_output_path: "examples/"
+      default_language: "python"

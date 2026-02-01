@@ -1,0 +1,33 @@
+Create a Python module `helpers.py` with shared utility functions for the DealFlow negotiation engine.
+
+## Requirements
+
+Implement a single function:
+
+### extract_json(text: str) -> dict
+
+Extracts a JSON object from an LLM response string. Must handle three cases in order:
+
+1. JSON inside markdown code blocks (```json ... ``` or ``` ... ```)
+   - Use regex: r"```(?:json)?\s*([\s\S]*?)```"
+   - Parse the content inside the code block
+
+2. The entire string is valid JSON
+   - Try json.loads(text) directly
+
+3. JSON embedded in surrounding text
+   - Find the first `{` and last `}` in the string
+   - Parse the substring between them
+
+If all three strategies fail, let the exception propagate (ValueError or json.JSONDecodeError).
+
+## Dependencies
+
+- json (stdlib)
+- re (stdlib)
+
+## Constraints
+
+- No external dependencies
+- Must return a dict, never a list or scalar
+- Must not silently return empty dict on failure — raise the parse error

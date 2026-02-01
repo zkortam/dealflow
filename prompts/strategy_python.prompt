@@ -1,0 +1,46 @@
+Create a Python module `strategy.py` containing a StrategyAgent class that generates
+negotiation strategies using Claude via the Toolhouse SDK.
+
+## Requirements
+
+### Imports
+- os, json from stdlib
+- Anthropic from anthropic
+- Toolhouse from toolhouse
+- UserInput, MarketData, Strategy from src.core.models
+- extract_json from src.core.helpers
+
+### class StrategyAgent
+
+#### __init__(self)
+- self.client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+- self.th = Toolhouse(api_key=os.getenv("TOOLHOUSE_API_KEY"), provider="anthropic")
+- self.model = "claude-3-5-sonnet-latest"
+
+#### generate(self, market_data: MarketData, user_input: UserInput) -> Strategy
+
+1. Build a system_prompt instructing Claude to be a negotiation strategist.
+   Tell it to respond with valid JSON: {"strategy": {"target_amount": float, "counter_offer": float, "walk_away": float, "confidence": "high|medium|low", "leverage_points": [str], "reasoning": str}}
+
+2. Build user_message with:
+   - USER SITUATION: json dump of user_input.model_dump(exclude_none=True)
+   - MARKET DATA COLLECTED: json dump of [p.model_dump() for p in market_data.points]
+
+3. Create messages list with single user message
+
+4. Call self.client.messages.create with model, system prompt, messages, max_tokens=4096, tools=self.th.get_tools()
+
+5. Loop while response.stop_reason == "tool_use":
+   - tool_results = self.th.run_tools(response)
+   - messages += tool_results
+   - Make another messages.create call
+
+6. Extract text from response.content by iterating blocks, checking hasattr(block, "text")
+
+7. Parse with extract_json(text)
+
+8. Return Strategy(**parsed["strategy"])
+
+## Constraints
+- Handle tool use loops (Claude may call Web Search for additional data)
+- Never crash if response has no text blocks — concatenate all text blocks
